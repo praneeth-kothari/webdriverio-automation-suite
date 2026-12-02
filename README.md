@@ -1,0 +1,2 @@
+# webdriverio-suite
+TypeScript WebdriverIO 10 suite with three execution layers:  | Layer | Technology | Where it runs | |---|---|---| | Desktop UI | Chrome / Firefox / Edge | any machine (verified) | | Mobile web | Chrome mobileEmulation (Pixel 7 metrics, 412x915) | any machine (verified) | | Native mobile | Appium 4 - UiAutomator2 (Android) / XCUITest (iOS) | device/emulator present, else graceful skip |
