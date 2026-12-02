@@ -1,5 +1,4 @@
 import { bootedIosSimulator } from './test/helpers/device.ts'
-import type { Options } from '@wdio/types'
 
 /**
  * Native iOS suite via Appium (XCUITest) - runs against the built-in
@@ -9,7 +8,7 @@ import type { Options } from '@wdio/types'
 const DEVICE = process.env.IOS_DEVICE || 'iPhone 15'
 const BUNDLE_ID = process.env.APP_BUNDLE || 'com.apple.Preferences'
 
-export const config: Options.Testrunner = {
+export const config: WebdriverIO.Config = {
     runner: 'local',
     specs: ['./test/specs/mobile/native.settings.spec.ts'],
     maxInstances: 1,

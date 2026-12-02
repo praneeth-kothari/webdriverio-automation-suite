@@ -1,7 +1,10 @@
 import fs from "node:fs"
 import path from "node:path"
 import allureReporter from "@wdio/allure-reporter"
-import type { Options } from "@wdio/types"
+
+// Per-suite pass/fail counters (WDIO v10's afterSuite hook only receives the suite object)
+let suitePassed = 0
+let suiteFailed = 0
 
 /**
  * Desktop UI + mobile-web (device emulation) capabilities.
@@ -46,7 +49,7 @@ const allCaps: Record<string, Cap> = {
 }
 const capabilities = BROWSERS.flatMap((b) => (allCaps[b] ? [allCaps[b]] : []))
 
-export const config: Options.Testrunner = {
+export const config: WebdriverIO.Config = {
     runner: "local",
     specs: ["./test/specs/ui/**/*.spec.ts"],
     maxInstances: 4,
@@ -68,6 +71,8 @@ export const config: Options.Testrunner = {
     },
 
     afterTest: async function (_test, _context, result) {
+        if (result.passed) suitePassed++
+        else suiteFailed++
         if (!result.passed && result.error) {
             const png = await browser.takeScreenshot()
             fs.mkdirSync("screenshots", { recursive: true })
@@ -78,7 +83,12 @@ export const config: Options.Testrunner = {
         }
     },
 
-    afterSuite(command, result) {
-        console.log(`[wdio] suite finished - passed: ${result.passed}, failed: ${result.failed}, skipped: ${result.skipped}`)
+    beforeSuite() {
+        suitePassed = 0
+        suiteFailed = 0
+    },
+
+    afterSuite(suite) {
+        console.log(`[wdio] suite "${suite.title}" finished - passed: ${suitePassed}, failed: ${suiteFailed}`)
     },
 }

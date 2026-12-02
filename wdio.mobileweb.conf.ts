@@ -1,5 +1,3 @@
-import type { Options } from "@wdio/types"
-
 /**
  * Mobile WEB suite - Chrome device emulation (Pixel 7 metrics, 412x915)
  * with a mobile user agent. Runs on any machine and in CI: proves the app
@@ -8,7 +6,7 @@ import type { Options } from "@wdio/types"
 const HEADLESS = process.env.HEADLESS !== "false"
 const BASE_URL = process.env.BASE_URL || "https://www.saucedemo.com"
 
-export const config: Options.Testrunner = {
+export const config: WebdriverIO.Config = {
     runner: "local",
     specs: ["./test/specs/mobile/mobile.web.spec.ts"],
     maxInstances: 1,

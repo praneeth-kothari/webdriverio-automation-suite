@@ -1,5 +1,4 @@
 import { androidDeviceOnline } from './test/helpers/device.ts'
-import type { Options } from '@wdio/types'
 
 /**
  * Native Android suite via Appium (UiAutomator2) - runs against the
@@ -11,7 +10,7 @@ const DEVICE = process.env.ANDROID_DEVICE || 'emulator-5554'
 const APP_PACKAGE = process.env.APP_PACKAGE || 'com.android.settings'
 const APP_ACTIVITY = process.env.APP_ACTIVITY || '.Settings'
 
-export const config: Options.Testrunner = {
+export const config: WebdriverIO.Config = {
     runner: 'local',
     specs: ['./test/specs/mobile/native.settings.spec.ts'],
     maxInstances: 1,
