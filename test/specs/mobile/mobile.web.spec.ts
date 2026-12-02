@@ -12,12 +12,16 @@ import CheckoutPage from '../../pageobjects/checkout.page.ts'
 describe('Mobile web - Swag Labs on a phone viewport', () => {
     it('renders the emulated phone viewport (Pixel 7 metrics: 412x915)', async () => {
         await browser.url('/')
-        const size = await browser.getWindowSize()
-        expect(size.width).toBeLessThanOrEqual(430)
+        // window.innerWidth reflects the DEVICE EMULATION (getWindowSize would
+        // return the physical window rect instead)
+        const innerWidth = await browser.execute(() => window.innerWidth)
+        expect(innerWidth).toBeLessThanOrEqual(430)
     })
 
     it('navigation uses the burger menu instead of a sidebar', async () => {
-        await browser.url('/')
+        await LoginPage.open()
+        await LoginPage.loginAs('standard_user', 'secret_sauce')
+        // the burger menu lives on the inventory page, not the login page
         await $('#react-burger-menu-btn').waitForDisplayed()
         await $('#react-burger-menu-btn').click()
         await $('#react-burger-cross-btn').waitForDisplayed()
