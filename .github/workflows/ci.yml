@@ -19,6 +19,9 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      - name: Pin npm 11 (matches the lockfile generator; npm 10 fails
+        # EBADPLATFORM on the nested optional sharp tree)
+        run: npm install -g npm@^11
       - run: npm ci
       - name: Run ${{ matrix.browser }} suite (desktop + mobile-web)
         env:
@@ -42,6 +45,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Pin npm 11 (matches the lockfile generator; npm 10 fails
+        # EBADPLATFORM on the nested optional sharp tree)
+        run: npm install -g npm@^11
       - run: npm ci
       - run: npm run test:android
       - uses: actions/upload-artifact@v4
