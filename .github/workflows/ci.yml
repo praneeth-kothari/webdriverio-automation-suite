@@ -81,22 +81,41 @@ jobs:
       - name: Launch emulator in the background
         run: |
           adb start-server
+          if [ ! -w /dev/kvm ]; then
+            echo "::warning::/dev/kvm is not writable - forcing software CPU emulation (slow boot)"
+            echo "ANDROID_I_WANT_MY_TCG=yes" >> "$GITHUB_ENV"
+          fi
           nohup emulator -avd "$AVD_NAME"             -no-window -gpu swiftshader_indirect -no-audio -no-boot-anim             -camera-back none -port 5554 > emulator.log 2>&1 &
+          sleep 3
+          echo "--- emulator.log (first lines) ---"
+          tail -n 6 emulator.log || true
 
-      - name: Wait for full boot
+      - name: Wait for full boot (up to 15 minutes, live progress)
         run: |
-          adb wait-for-device || true
-          for i in $(seq 1 90); do
+          for i in $(seq 1 180); do
+            DEVICES=$(adb devices 2>/dev/null | grep -c "emulator" || true)
             BOOTED=$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d "\r" || true)
-            if [ "$BOOTED" = "1" ]; then
-              echo "Emulator booted (poll $i)"
+            BOOTANIM=$(adb shell getprop init.svc.bootanim 2>/dev/null | tr -d "\r" || true)
+            if [ "$BOOTED" = "1" ] || [ "$BOOTANIM" = "stopped" ]; then
+              echo "Emulator booted (poll $i/180)"
               adb devices
               exit 0
             fi
+            if ! pgrep -f "emulator -avd" > /dev/null; then
+              echo "::error::The emulator process is GONE - it crashed at launch."
+              echo "--- last 60 lines of emulator.log ---"
+              tail -n 60 emulator.log || true
+              exit 1
+            fi
+            if [ $((i % 6)) -eq 0 ]; then
+              echo "[wait $i/180] emulator processes seen: $DEVICES, boot_completed=\"$BOOTED\""
+              tail -n 3 emulator.log || true
+            fi
             sleep 5
           done
-          echo "::error::Emulator did not finish booting in time"
-          tail -n 100 emulator.log || true
+          echo "::error::Emulator did not boot within 15 minutes"
+          echo "--- last 60 lines of emulator.log ---"
+          tail -n 60 emulator.log || true
           exit 1
 
       - name: Install UiAutomator2 driver
