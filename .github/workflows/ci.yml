@@ -69,10 +69,9 @@ jobs:
           avd-name: wdio-avd
           emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -no-audio -no-boot-anim -memory 2048
           script: |
-            npx appium driver install uiautomator2
-            DEVICE=$(adb devices | awk 'NR==2 && $2=="device" {print $1}' | head -n 1)
-            echo "Using device serial: $DEVICE"
-            ANDROID_DEVICE="$DEVICE" npx wdio run wdio.android.conf.ts
+              npx appium driver install uiautomator2
+              DEVICE=$(adb devices | awk '$2=="device" {print $1; exit}') && echo "Using device serial: $DEVICE" && ANDROID_DEVICE="$DEVICE" npx wdio run wdio.android.conf.ts
+            
       - uses: actions/upload-artifact@v4
         if: always()
         with:

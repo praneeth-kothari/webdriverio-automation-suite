@@ -5,17 +5,25 @@
  * scripts/check-mobile.js: adb device online + appium installed).
  */
 describe('Android native - Settings app smoke test', () => {
+    before(async () => {
+        await browser.execute('mobile: activateApp', { appId: 'com.android.settings' })
+        await browser.waitUntil(
+            async () => (await browser.getCurrentPackage()) === 'com.android.settings',
+            { timeout: 10000, timeoutMsg: 'Settings app did not come to foreground' }
+        )
+    })
+
     it('launches the Settings app as the active package', async () => {
         expect(await browser.getCurrentPackage()).toBe('com.android.settings')
     })
 
     it('renders native TextViews on the settings screen', async () => {
-        const firstText = await $('android=new UiSelector().className("android.widget.TextView")')
-        await expect(firstText).toBeDisplayed()
+        const textViews = await $$('android=new UiSelector().className("android.widget.TextView")')
+        expect(textViews.length).toBeGreaterThan(0)
+        await expect(textViews[0]).toBeDisplayed()
     })
 
     it('returns the platform name reported by the device', async () => {
-        const capabilities = await browser.getSession()
-        expect(String(capabilities.platformName)).toBe('Android')
+        expect(String(browser.capabilities.platformName)).toBe('Android')
     })
 })
