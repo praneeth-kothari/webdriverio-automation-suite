@@ -19,8 +19,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - name: Pin npm 11 (matches the lockfile generator; npm 10 fails
-        # EBADPLATFORM on the nested optional sharp tree)
+      - name: Pin npm 11 (lockfile was generated with npm 11)
         run: npm install -g npm@^11
       - run: npm ci
       - name: Run ${{ matrix.browser }} suite (desktop + mobile-web)
@@ -35,9 +34,44 @@ jobs:
             allure-results/
             screenshots/
 
+  android-emulator:
+    # Native Android via Appium on a free hosted runner:
+    # ubuntu-latest has KVM (/dev/kvm), so a real emulator boots here.
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Pin npm 11 (lockfile was generated with npm 11)
+        run: npm install -g npm@^11
+      - run: npm ci
+      - name: Boot Android emulator and run the native suite
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: google_apis
+          arch: x86_64
+          emulator-options: -no-window -gpu swiftshader_indirect -no-audio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: |
+            npx appium driver install uiautomator2
+            npx wdio run wdio.android.conf.ts
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: wdio-android-emulator
+          path: allure-results/
+
   android-native:
-    # Runs only on a self-hosted runner with a device/emulator;
-    # set the RUN_ANDROID repository variable to true to enable.
+    # Optional: a REAL device or long-lived emulator on a self-hosted runner.
+    # Enable with the RUN_ANDROID repository variable set to true.
     if: vars.RUN_ANDROID == 'true'
     runs-on: [ self-hosted, android ]
     steps:
@@ -45,8 +79,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Pin npm 11 (matches the lockfile generator; npm 10 fails
-        # EBADPLATFORM on the nested optional sharp tree)
+      - name: Pin npm 11 (lockfile was generated with npm 11)
         run: npm install -g npm@^11
       - run: npm ci
       - run: npm run test:android
@@ -54,4 +87,30 @@ jobs:
         if: always()
         with:
           name: wdio-android
+          path: allure-results/
+
+  ios-simulator:
+    # XCUITest needs macOS. macos-14 runners are free for public repos;
+    # gate with RUN_IOS=true for private repos to control minutes.
+    if: vars.RUN_IOS == 'true'
+    runs-on: macos-14
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Pin npm 11 (lockfile was generated with npm 11)
+        run: npm install -g npm@^11
+      - run: npm ci
+      - name: Boot iOS simulator and run the native suite
+        run: |
+          xcrun simctl boot "iPhone 15" 2>/dev/null || true
+          npx appium driver install xcuitest
+          npx wdio run wdio.ios.conf.ts
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: wdio-ios
           path: allure-results/
