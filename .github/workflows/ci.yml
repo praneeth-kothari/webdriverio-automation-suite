@@ -43,7 +43,7 @@ jobs:
     timeout-minutes: 35
     env:
       AVD_NAME: wdio-avd
-      API_LEVEL: "30"
+      API_LEVEL: "34"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -71,9 +71,12 @@ jobs:
 
       - name: KVM permissions
         run: |
-          echo "KERNEL==\"kvm\", GROUP=\"kvm\", MODE=\"0666\", OPTIONS+=\"static_node=kvm\""             | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          echo "KERNEL==\"kvm\", GROUP=\"kvm\", MODE=\"0666\", OPTIONS+=\"static_node=kvm\"" | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules || true
           sudo udevadm trigger --name-match=kvm || true
+          sudo chmod 666 /dev/kvm || true
+          ls -l /dev/kvm
+          [ -w /dev/kvm ] && echo "/dev/kvm is writable" || echo "::warning::/dev/kvm is NOT writable - launch will fall back to software emulation"
 
       - name: Add Android SDK tools to PATH
         run: |
@@ -109,7 +112,7 @@ jobs:
             echo "::warning::/dev/kvm is not writable - forcing software CPU emulation (slow boot)"
             echo "ANDROID_I_WANT_MY_TCG=yes" >> "$GITHUB_ENV"
           fi
-          nohup emulator -avd "$AVD_NAME"             -no-window -gpu swiftshader_indirect -no-audio -no-boot-anim             -camera-back none -port 5554 > emulator.log 2>&1 &
+          nohup emulator -avd "$AVD_NAME"             -no-window -gpu swiftshader_indirect -no-audio -no-boot-anim             -camera-back none -no-snapshot -memory 2048 -port 5554 > emulator.log 2>&1 &
           sleep 3
           echo "--- emulator.log (first lines) ---"
           tail -n 6 emulator.log || true
