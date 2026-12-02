@@ -15,17 +15,20 @@ export const config: Options.Testrunner = {
     runner: 'local',
     specs: ['./test/specs/mobile/native.settings.spec.ts'],
     maxInstances: 1,
-    capabilities: [{
-        // UiAutomator2 driver, Android, built-in Settings app
-        'appium:automationName': 'UiAutomator2',
-        'appium:platformName': 'Android',
-        'appium:deviceName': DEVICE,
-        'appium:appPackage': APP_PACKAGE,
-        'appium:appActivity': APP_ACTIVITY,
-        'appium:noReset': true,
-        'appium:newCommandTimeout': 240,
-        'appium:printBase64Log': false,
-    } as any],
+	capabilities: [{
+	    // UiAutomator2 driver, Android, built-in Settings app
+	    platformName: 'Android',
+	    'appium:automationName': 'UiAutomator2',
+	    'appium:deviceName': DEVICE,
+	    'appium:udid': DEVICE,
+	    'appium:appPackage': APP_PACKAGE,
+	    'appium:appActivity': APP_ACTIVITY,
+	    'appium:noReset': true,
+	    'appium:newCommandTimeout': 240,
+	    'appium:adbExecTimeout': 60000,
+	    'appium:uiautomator2ServerInstallTimeout': 60000,
+	    'appium:printBase64Log': false,
+	} as any],
 
     logLevel: 'info',
     baseUrl: 'http://127.0.0.1',
