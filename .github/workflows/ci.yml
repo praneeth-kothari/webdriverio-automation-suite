@@ -66,6 +66,8 @@ jobs:
           echo "sdkmanager: $(command -v sdkmanager || echo MISSING)"
           echo "avdmanager: $(command -v avdmanager || echo MISSING)"
           echo "ANDROID_HOME=$ANDROID_HOME"
+          echo "--- ANDROID_* environment ---"
+          env | grep "^ANDROID" || echo "(none set)"
 
       - name: KVM permissions
         run: |
@@ -84,11 +86,21 @@ jobs:
           echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
           echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
 
-      - name: Accept licenses, install system image, create the AVD
+      - name: Accept licenses and install the system image
         run: |
           yes | sdkmanager --licenses > /dev/null || true
           sdkmanager --install "system-images;android-${API_LEVEL};google_apis;x86_64" > /dev/null
+
+      - name: Create the AVD (explicit AVD home so avdmanager and emulator agree)
+        run: |
+          echo "ANDROID_AVD_HOME=$HOME/.android/avd" >> "$GITHUB_ENV"
+          export ANDROID_AVD_HOME="$HOME/.android/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
           echo no | avdmanager create avd -n "$AVD_NAME"             -k "system-images;android-${API_LEVEL};google_apis;x86_64" -d pixel
+          echo "--- avdmanager list avd ---"
+          avdmanager list avd | head -n 20
+          echo "--- AVD home contents ---"
+          ls -la "$ANDROID_AVD_HOME"
 
       - name: Launch emulator in the background
         run: |
