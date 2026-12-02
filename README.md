@@ -111,7 +111,11 @@ scripts/                mobile/iOS availability gates
 
 - **ui-tests** job - chrome/firefox matrix on ubuntu-latest with npm cache;
   each browser run includes the mobile-web capability (`BROWSERS: chrome,mobile`)
-- **android-native** job - gated behind the `RUN_ANDROID` repository variable
+- **android-emulator** job - boots a real Android emulator on the free hosted
+  runner (KVM), installs UiAutomator2 and runs the native smoke suite in CI
+- **android-native** job - a REAL device or long-lived emulator on a
+  self-hosted runner, gated behind the `RUN_ANDROID` repository variable
+- **ios-simulator** job - XCUITest on macos-14, gated behind `RUN_IOS`
   for self-hosted device runners; skips gracefully elsewhere
 - Allure results and failure screenshots uploaded as artifacts on every run
 
